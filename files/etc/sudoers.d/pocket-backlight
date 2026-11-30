@@ -1,0 +1,3 @@
+# Let the chip user change LCD brightness without a password.
+# Only this one helper — nothing else.
+chip ALL=(root) NOPASSWD: /usr/local/bin/pocket-backlight

@@ -1,0 +1,5 @@
+# Let the chip user read the AXP209 battery registers (the ntc kernel ships
+# no battery driver, so the fuel gauge is userspace — see pocket-battery).
+# Only this one read — nothing else.
+chip ALL=(root) NOPASSWD: /bin/cat /sys/kernel/debug/regmap/0-0034/registers
+chip ALL=(root) NOPASSWD: /usr/bin/cat /sys/kernel/debug/regmap/0-0034/registers

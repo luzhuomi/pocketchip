@@ -1,0 +1,42 @@
+#!/bin/sh
+# pocket-settings — minimal PocketCHIP settings panel (replaces pocket-home's UI).
+# Needs: yad, xterm, network-manager (nmtui), alsa-utils (alsamixer).
+# Brightness changes need: /usr/local/bin/pocket-backlight + /etc/sudoers.d/pocket-backlight.
+# Run from i3 ($mod+s) or dmenu — must be inside X.
+
+[ -n "$DISPLAY" ] || { echo "pocket-settings: needs X (\$DISPLAY unset)" >&2; exit 1; }
+
+BACKLIGHT=/usr/local/bin/pocket-backlight
+
+bl_get() {
+    sudo -n "$BACKLIGHT" 2>/dev/null || echo 100
+}
+
+battery_info() {
+    B=$(ls -d /sys/class/power_supply/*battery* 2>/dev/null | head -n 1)
+    [ -n "$B" ] || { echo "no battery node found"; return; }
+    CAP=$(cat "$B/capacity" 2>/dev/null || echo "?")
+    ST=$(cat "$B/status" 2>/dev/null || echo "?")
+    echo "Battery: $ST, ${CAP}%"
+}
+
+brightness_panel() {
+    # one-shot slider: set once on OK (no --print-partial dependence)
+    v=$(yad --title "Brightness" --scale --min-value=5 --max-value=100 \
+        --step=5 --value "$(bl_get)" 2>/dev/null) || return 0
+    [ -n "$v" ] && sudo -n "$BACKLIGHT" "$v"
+}
+
+while :; do
+    yad --title "Settings" \
+        --button="Wi-Fi:2" --button="Volume:3" --button="Brightness:4" \
+        --button="Battery:5" --button="Close:1" 2>/dev/null
+    rc=$?
+    case $rc in
+        2) xterm -title "Wi-Fi (nmtui)" -e nmtui ;;
+        3) xterm -title "Volume (alsamixer)" -e alsamixer ;;
+        4) brightness_panel ;;
+        5) yad --title "Battery" --text "$(battery_info)" --button="Close:1" >/dev/null 2>&1 ;;
+        *) break ;;
+    esac
+done

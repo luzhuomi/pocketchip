@@ -1,0 +1,35 @@
+# This repo holds scripts, configs and docs only. Everything big is either
+# a git clone or a build artifact and is rebuilt by the kit's own scripts:
+#   image/build-mkfs-ubifs.sh  -> image/ntc-mtd/
+#   kernel/build-kernel.sh     -> kernel/out/ (+ auto-clones kernel/rtl8723bs)
+# Kernel source comes from the CHIP-linux debian/4.4.13-ntc-mlc tarball
+# (see kernel/KERNEL.md for exact provenance).
+
+# NTC mtd-utils clone (rebuilt by image/build-mkfs-ubifs.sh)
+image/ntc-mtd/
+
+# kernel source tree + tarball (github.com/NextThingCo/CHIP-linux,
+# branch debian/4.4.13-ntc-mlc — see kernel/KERNEL.md)
+kernel/chip-linux/
+kernel/chip-linux.tar.*
+
+# out-of-tree wifi driver clone (re-cloned by kernel/build-kernel.sh)
+kernel/rtl8723bs/
+
+# kernel build artifacts (zImage, dtb, modules, System.map)
+kernel/out/
+
+# captured images and build intermediates live OUTSIDE the repo
+# (default: ~/chip-image-capture) — ignore them if a WORK dir ever
+# ends up here
+rootfs.tar.gz
+rootfs.ubifs
+flash-dir/
+ubifs-root/
+*.ubi.sparse
+*.ubi
+
+# editors / OS noise
+*.swp
+*~
+.DS_Store

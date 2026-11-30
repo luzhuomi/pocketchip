@@ -1,0 +1,4 @@
+# pocket-kit hop 1 (prep): archived jessie — update the stock image one last time.
+# http on purpose: old apt + no cert hassle; archive is no longer a security boundary.
+deb http://archive.debian.org/debian jessie main contrib non-free
+deb http://archive.debian.org/debian-security jessie/updates main contrib non-free

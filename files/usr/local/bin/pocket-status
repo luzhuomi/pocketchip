@@ -1,0 +1,43 @@
+#!/bin/sh
+# pocket-status — minimal i3bar status line for the PocketCHIP, replacing
+# i3status. Why: Debian's i3status 2.13 rejects `custom` block definitions
+# ("no such option 'custom'" — hit live, bar down) and an order-only custom
+# entry is silently ignored; its locale check is brittle too; and the
+# battery gauge is our own AXP209 reader (pocket-battery) anyway.
+#
+# Blocks: net (wifi link quality /70), battery (pocket-battery), clock.
+# Emits the i3bar protocol stream exactly like i3status: a version header,
+# then '[' and one JSON array per update followed by a comma.
+
+PATH=/usr/local/bin:/usr/bin:/bin
+interval=10
+
+echo '{"version":1}'
+echo '['
+while :; do
+    # --- net (first wireless iface; $3 = link quality out of 70) ---
+    q=$(awk '/wlan/ {print $3; exit}' /proc/net/wireless 2>/dev/null | tr -d ". ")
+    if [ -n "$q" ] && [ "$q" -gt 0 ] 2>/dev/null; then
+        pct=$(( q * 100 / 70 )); [ "$pct" -gt 100 ] && pct=100
+        net="net $pct%"; ncol="#7fff7f"
+    else
+        net="net -"; ncol="#ff5f5f"
+    fi
+
+    # --- battery (C charging / D discharging / no bat / bat ?) ---
+    bat=$(/usr/local/bin/pocket-battery 2>/dev/null)
+    case "$bat" in
+        C*) bcol="#7fff7f" ;;
+        D*)
+            p=${bat#D }; p=${p%\%}
+            if [ -n "$p" ] && [ "$p" -lt 20 ] 2>/dev/null; then bcol="#ff5f5f"; else bcol="#aaaaaa"; fi
+            ;;
+        *) bat="no bat"; bcol="#aaaaaa" ;;
+    esac
+
+    tm=$(date "+%m-%d %H:%M")
+    printf '[{"name":"net","full_text":"%s","color":"%s"},{"name":"battery","full_text":"%s","color":"%s"},{"name":"time","full_text":"%s","color":"#aaaaaa"}],\n' \
+        "$net" "$ncol" "$bat" "$bcol" "$tm"
+
+    sleep "$interval"
+done

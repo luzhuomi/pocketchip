@@ -1,0 +1,6 @@
+! PocketCHIP xterm sizing (480x272): 12pt mono ≈ 50 cols — user-picked readability.
+XTerm*faceName: DejaVu Sans Mono
+XTerm*faceSize: 12
+XTerm*geometry: 42x12
+XTerm*scrollBar: false
+XTerm*selectToClipboard: true

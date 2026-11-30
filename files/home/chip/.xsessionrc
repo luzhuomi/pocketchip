@@ -1,0 +1,4 @@
+# Loaded by lightdm's /etc/X11/Xsession.d on i3 session start.
+if [ -f "$HOME/.Xresources" ]; then
+    xrdb -merge "$HOME/.Xresources"
+fi

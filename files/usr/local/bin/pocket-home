@@ -1,0 +1,18 @@
+#!/bin/sh
+# pocket-home — the PocketCHIP home button (wired to the power key): behave
+# like a phone's home button. Press: jump to a clean "desktop" workspace.
+# Press again: go back to exactly where you were (workspace you came from).
+#
+# Bound in i3 as:  bindsym XF86PowerOff exec --no-startup-id /usr/local/bin/pocket-home
+# (logind must not react first — the kit ships logind's HandlePowerKey=ignore.)
+
+DESK="home"
+
+cur=$(i3-msg -t get_workspaces 2>/dev/null | tr '{' '\n' \
+      | grep '"focused":true' | grep -o '"name":"[^"]*"' | head -1 | cut -d'"' -f4)
+
+if [ "$cur" = "$DESK" ]; then
+    i3-msg workspace back_and_forth >/dev/null 2>&1
+else
+    i3-msg workspace "$DESK" >/dev/null 2>&1
+fi

@@ -1,0 +1,4 @@
+# archive.debian.org serves suites whose Release files are past their
+# Valid-Until; apt refuses to use them without this. Keep it forever:
+# bullseye itself is archived (LTS ended 2026-08-31).
+Acquire::Check-Valid-Until "false";

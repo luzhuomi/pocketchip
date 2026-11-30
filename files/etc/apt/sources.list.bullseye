@@ -1,0 +1,5 @@
+# pocket-kit hop 4 (FINAL): bullseye (archived 2026-09; LTS ended 2026-08-31).
+# This is the permanent sources.list for the device.
+# NOTE the security-suite rename: buster/updates -> bullseye-security.
+deb http://archive.debian.org/debian bullseye main contrib non-free
+deb http://archive.debian.org/debian-security bullseye-security main contrib non-free

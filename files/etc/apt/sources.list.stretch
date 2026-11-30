@@ -1,0 +1,5 @@
+# pocket-kit hop 2: stretch (archived 2023-03).
+# NOTE: the chip.jfpossibilities / nextthing repo lines are deliberately gone —
+# stretch-era Debian never had them, and the ntc kernel is `apt-mark hold`-ed anyway.
+deb http://archive.debian.org/debian stretch main contrib non-free
+deb http://archive.debian.org/debian-security stretch/updates main contrib non-free

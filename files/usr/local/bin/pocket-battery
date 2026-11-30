@@ -1,0 +1,43 @@
+#!/bin/sh
+# pocket-battery — AXP209 fuel gauge for i3status on the 4.4.13-ntc kernel.
+#
+# The ntc kernel has NO axp20x battery driver (the MFD registers only the
+# regulator and the USB supply), so there is no /sys/class/power_supply
+# battery node. The PMU still tracks the pack: reg 0x00 bit 3 = battery
+# present (only latched while charge current flows — off-charger it reads 0,
+# hit live), bit 2 = charging, and regs 0x78/0x79 hold the cell voltage
+# (12-bit, 1.1 mV/LSB — valid off-charger too). Read them from the regmap
+# debugfs and estimate the charge from the cell voltage. Needs
+# /etc/sudoers.d/pocket-battery.
+#
+# Prints one line for the i3status `custom pocket-battery` block:
+#   "C 85%" charging, "D 42%" discharging, "no bat", "bat ?".
+
+D=/sys/kernel/debug/regmap/0-0034/registers
+REGS=$(/bin/cat "$D" 2>/dev/null) || REGS=$(sudo -n cat "$D" 2>/dev/null) || { echo "bat ?"; exit 0; }
+
+get() { echo "$REGS" | awk -v r="$1" '$1 == r":"{print $2}'; }
+
+st=$(get 00); h=$(get 78); l=$(get 79)
+[ -n "$st" ] && [ -n "$h" ] && [ -n "$l" ] || { echo "bat ?"; exit 0; }
+
+mv=$(( ((0x$h << 4) | (0x$l >> 4)) * 11 / 10 ))
+
+# Present: the PMU's bit, or a plausible LiPo cell voltage off-charger
+# (floating pins read ~0 V; the board keeps running on the pack either way).
+if [ "$(( (0x$st >> 3) & 1 ))" != 1 ]; then
+    [ "$mv" -ge 3300 ] && [ "$mv" -le 4400 ] || { echo "no bat"; exit 0; }
+fi
+
+if   [ "$mv" -ge 4100 ]; then p=100
+elif [ "$mv" -ge 4000 ]; then p=85
+elif [ "$mv" -ge 3920 ]; then p=70
+elif [ "$mv" -ge 3840 ]; then p=50
+elif [ "$mv" -ge 3760 ]; then p=30
+elif [ "$mv" -ge 3680 ]; then p=15
+elif [ "$mv" -ge 3600 ]; then p=5
+else p=1
+fi
+
+if [ "$(( (0x$st >> 2) & 1 ))" = 1 ]; then s="C"; else s="D"; fi
+echo "$s $p%"

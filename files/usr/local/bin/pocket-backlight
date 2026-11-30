@@ -1,0 +1,23 @@
+#!/bin/sh
+# pocket-backlight <0-100> — set the PocketCHIP LCD backlight brightness (percent).
+# Called via sudo from pocket-settings (see /etc/sudoers.d/pocket-backlight).
+# Discovers the sysfs node so it survives kernel naming differences.
+
+BL=$(ls -d /sys/class/backlight/* 2>/dev/null | head -n 1)
+[ -n "$BL" ] || { echo "pocket-backlight: no /sys/class/backlight device" >&2; exit 1; }
+
+MAX=$(cat "$BL/max_brightness" 2>/dev/null)
+case $MAX in ''|*[!0-9]*) MAX=1 ;; esac
+
+case $1 in
+    ''|*[!0-9]*)
+        # no arg / bad arg: print current percent instead
+        CUR=$(cat "$BL/brightness" 2>/dev/null)
+        case $CUR in ''|*[!0-9]*) CUR=0 ;; esac
+        [ "$MAX" -gt 0 ] && echo $(( CUR * 100 / MAX ))
+        exit 0
+        ;;
+esac
+
+[ "$1" -gt 100 ] && set -- 100
+echo $(( $1 * MAX / 100 )) > "$BL/brightness"
