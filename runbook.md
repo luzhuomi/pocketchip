@@ -511,6 +511,38 @@ in (autologin). There is no lock screen and nothing sleeps.
 | No sound from the case speaker | sun4i-codec has **no `Master` control** — the amp chain defaults partially off. Set: `amixer sset "Power Amplifier" 90% unmute` + `sset "Power Amplifier DAC" on` + `sset "Left Mixer Left DAC" on` + `sset "Right Mixer Right DAC" on`, then `sudo alsactl store` to persist across reboots |
 | flash says "ready to roll" but nothing on USB afterwards | by design: the board idles in U-Boot's `sleep 10` loop. Power-cycle (10 s off, 1 s on) |
 
+## 10. Hop: bullseye → bookworm (2026-11-30, done live)
+
+Bookworm is a **live** suite (regular mirrors — no `archive.debian.org`), and
+Debian split `non-free-firmware` out of `non-free` in this release. Neither
+matters for the pinned kernel: it needs no firmware debs, and `99archive`
+stays installed but is simply inert on live suites.
+
+* New kit file: `files/etc/apt/sources.list.bookworm` (bookworm, -updates,
+  -security; components `main contrib non-free non-free-firmware`).
+* Board-side script `/root/hop4.sh` — the house hop pattern (ground rule 4):
+  `DEBIAN_FRONTEND=noninteractive`, log `/root/hop4.log`, `.done` marker,
+  DNS-wait + list-fetch retries, `force-confdef/confold` (keeps OUR
+  conffiles). One delta from hop0-3: **`--force-yes` is dropped** — apt
+  removed the flag by bookworm's era; plain `-y` suffices.
+* Launch (detached, wifi up, board untouched during the hop):
+  `sudo screen -dmS hop /root/hop4.sh` — poll `tail /root/hop4.log`.
+* Ran clean in ~55 min: ~640 packages downloaded, **677 installed at the
+  end**, zero `linux-image-*`/`firmware-*` pulled in, `dpkg --audit` clean,
+  the kernel-hold trio survived, disk ended at **809 M used / 5.8 G free**
+  (autoremove+clean shrank it below the pre-hop size).
+
+Post-reboot checks (ground-rule pattern): Debian 12, `4.4.13-ntc-mlc`,
+holds intact, `/boot` intact, lightdm + Xorg **21** running with the §7b
+LCD config (force-confold kept `xorg.conf`; the u-boot env + DTB parts of
+§7b are bootloader/kernel-side and were never touched by the hop).
+
+Bookworm nits fixed/known:
+* ntpsec's statistics dir doesn't exist after the hop →
+  `mkdir -p /var/log/ntpsec && chown ntpsec:ntpsec /var/log/ntpsec` (done).
+* ntpd logs a benign `bind(21) AF_INET6 ... failed` on wlan0 (the old
+  driver has no working IPv6 link-local) — ignore.
+
 ## Appendix A — what each config is for
 
 * `xorg.conf` (fbdev): the 4.4.13-ntc kernel has no DRM/KMS for the LCD, so X drives the
