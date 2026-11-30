@@ -60,6 +60,53 @@ Notes:
   `~/.ssh/config`:
   `Host <board-ip>` → `User chip` + `IdentityFile ~/.ssh/id_ed25519_chip`.
 
+## Connectivity: getting the board on wifi
+
+A flashed or freshly captured image **deliberately ships with no wifi state** —
+the capture scrub removes the PSK profile (so snapshots are shareable), and a
+fresh flash therefore has no network config. First connectivity has to be set
+up **on the board**. Three ways in:
+
+**On a PocketCHIP (screen + keyboard):**
+
+1. Boot to the i3 desktop; open a terminal (`$mod+Return`; `$mod` is Alt).
+2. `nmtui` — or press `$mod+s` for the `pocket-settings` panel, which has a
+   **Wi-Fi** button that launches it.
+3. *Activate a connection* → pick your SSID → enter the PSK. Then back in the
+   terminal, make it stick across reboots:
+
+   ```sh
+   nmcli c m "<SSID>" connection.autoconnect yes
+   ```
+
+**On a headless CHIP (USB serial console):**
+
+The board exposes `/dev/ttyACM0` (the `0525:a4aa` CDC gadget). From the laptop:
+
+```sh
+sudo bash host-fix-modemmanager.sh      # once — stops ModemManager stealing the port
+screen /dev/ttyACM0 115200              # login chip/chip
+nmcli dev wifi connect "<SSID>" password "<psk>"
+nmcli c m "<SSID>" connection.autoconnect yes
+```
+
+**Over the USB gadget (no serial, no wifi):**
+
+The board ships a `usb0_linklocal` NetworkManager profile. Plug the USB cable
+into the laptop, get the board's link-local address (visible on the serial
+console, or `ping chip.local`), then `ssh chip@<that-address>` and run the
+`nmcli` steps above.
+
+Notes:
+
+* `connection.autoconnect yes` matters: hops and captures reboot the board
+  unattended, and wifi must come back on its own.
+* The kit already disables the 8723bs driver's aggressive power-save
+  (`/etc/modprobe.d/8723bs-powersave.conf` on the board) — without it, wifi
+  dies mid-download on an otherwise healthy link (runbook §9).
+* The board only accepts the kit's ed25519 key for ssh; see the
+  `~/.ssh/config` snippet in *Host requirements* above.
+
 ## Status of this kit
 
 * **Rehearsed on armhf emulation** (Docker + qemu-user, `rehearse.sh full`) — **PASS**
@@ -80,3 +127,7 @@ Notes:
     flashed and booted on the test chip (2026-12-01).
   - what still can only be validated on the device is runbook §8, the
     on-device checklist.
+* **Prebuilt image**: a bookworm snapshot (captured + flash-validated
+  2026-11-30/12-01) is attached to the
+  [`bookworm-20261130` GitHub release](https://github.com/luzhuomi/pocketchip/releases/tag/bookworm-20261130)
+  for direct download — see the release notes for the flash layout.
