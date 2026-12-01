@@ -11,9 +11,9 @@
 #                     spl-400000-4000-680.bin, sunxi-spl.bin, uboot-400000.bin}
 #   <dest>/SHA256SUMS.txt
 #
-# Only the flashable set is downloaded — rootfs.tar.gz / rootfs.ubifs are build
-# intermediates (for inspecting/rebuilding) and are not needed to flash; grab
-# them by hand from the release page if you want them.
+# Only the flashable set is downloaded — rootfs.ubifs is a build
+# intermediate (for inspecting/rebuilding), not needed to flash; grab it
+# by hand from the release page if you want it.
 #
 # Then flash (whole-chip erase, see README):
 #   sudo bash host-flash-image.sh <dest>/flash-dir

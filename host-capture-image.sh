@@ -103,6 +103,12 @@ docker run --rm -v "$WORK:/work" -v "$KIT/image:/kit" debian:bookworm bash -euxc
   find "$R/var/cache/apt/archives" -name "*.deb" -delete 2>/dev/null || true
   rm -rf "$R/home/chip/.cache" "$R/root/.cache"
 
+  # the shipped rootfs.tar.gz must be the SCRUBBED tree, not the raw board
+  # capture: the raw tar carries the wifi PSK, authorized_keys, machine-id and
+  # session artifacts. Re-tar the scrubbed tree in place of the streamed one.
+  tar -C "$R" --numeric-owner -czf /work/rootfs.tar.gz.scrubbed . \
+      && mv /work/rootfs.tar.gz.scrubbed /work/rootfs.tar.gz
+
   /kit/ntc-mtd/mkfs.ubifs/mkfs.ubifs -m 16384 -e 2064384 -c 4096 -x lzo \
       -d "$R" -o /work/rootfs.ubifs
   rm -rf "$R"
