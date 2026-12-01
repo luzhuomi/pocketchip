@@ -107,6 +107,30 @@ Notes:
 * The board only accepts the kit's ed25519 key for ssh; see the
   `~/.ssh/config` snippet in *Host requirements* above.
 
+## Downloading a released snapshot
+
+Prebuilt, flash-validated snapshots are attached to this repo's
+[GitHub Releases](https://github.com/luzhuomi/pocketchip/releases) — you don't
+have to run the capture pipeline to get a bootable image. The release assets
+are flat files, so use the fetch script to lay them out the way the flasher
+expects (and verify them):
+
+```sh
+bash host-fetch-release.sh                    # latest release, into ./chip-flash
+bash host-fetch-release.sh bookworm-20261130 ~/chip-flash
+```
+
+Result: `~/chip-flash/flash-dir/` holding the sparse UBI image, u-boot env and
+SPL/u-boot artifacts, checksum-verified — ready for:
+
+```sh
+sudo bash host-flash-image.sh ~/chip-flash/flash-dir
+```
+
+The fetcher downloads only the flashable set (the `rootfs.tar.gz` /
+`rootfs.ubifs` build intermediates are optional, for inspecting or re-deriving
+the image). Re-running the script resumes interrupted downloads.
+
 ## Status of this kit
 
 * **Rehearsed on armhf emulation** (Docker + qemu-user, `rehearse.sh full`) — **PASS**
