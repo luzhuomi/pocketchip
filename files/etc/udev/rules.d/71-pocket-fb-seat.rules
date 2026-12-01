@@ -1,0 +1,9 @@
+# pocketchip: restore bookworm seat behavior on the ntc 4.4 kernel.
+#
+# Trixie's systemd tags fb devices master-of-seat only when `nomodeset` is on
+# the kernel cmdline (71-seat.rules); the ntc kernel has no DRM at all, so
+# logind reported CanGraphical=no for seat0 and lightdm hung forever after
+# "User chip added" without ever starting X (bookworm->trixie regression).
+# This restores the unconditional bookworm-era tag.
+
+SUBSYSTEM=="graphics", KERNEL=="fb[0-9]", TAG+="master-of-seat"
