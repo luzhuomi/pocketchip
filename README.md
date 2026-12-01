@@ -127,6 +127,13 @@ Notes:
     flashed and booted on the test chip (2026-12-01).
   - what still can only be validated on the device is runbook §8, the
     on-device checklist.
+
+![PocketCHIP running the flashed bookworm snapshot: neofetch in xterm under i3, Debian 12, kernel 4.4.13-ntc-mlc, pocket-status bar showing net/battery/clock](screenshots/bookworm-kernel44.jpg)
+
+*The test chip after being flashed with the bookworm snapshot (2026-11-30):
+Debian 12 on the pinned `4.4.13-ntc-mlc` kernel, i3 + xterm on the §7b LCD
+config, `pocket-status` bar (net / battery / clock) at the bottom.*
+
 * **Prebuilt image**: a bookworm snapshot (captured + flash-validated
   2026-11-30/12-01) is attached to the
   [`bookworm-20261130` GitHub release](https://github.com/luzhuomi/pocketchip/releases/tag/bookworm-20261130)
