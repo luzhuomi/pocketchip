@@ -30,6 +30,11 @@ install -D -m 0644 files/etc/lightdm/lightdm.conf.d/60-pocket-autologin.conf \
 # --- power button fix (logind drop-in) -------------------------------------
 install -D -m 0644 files/etc/systemd/logind.conf.d/60-pocket-power.conf \
         /etc/systemd/logind.conf.d/60-pocket-power.conf
+
+# --- seat tagging (trixie: fbdev-only boards lost CanGraphical) -------------
+install -D -m 0644 files/etc/udev/rules.d/71-pocket-fb-seat.rules \
+        /etc/udev/rules.d/71-pocket-fb-seat.rules
+
 systemctl daemon-reload
 systemctl kill -s HUP systemd-logind
 

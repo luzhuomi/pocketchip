@@ -543,6 +543,47 @@ Bookworm nits fixed/known:
 * ntpd logs a benign `bind(21) AF_INET6 ... failed` on wlan0 (the old
   driver has no working IPv6 link-local) — ignore.
 
+## 11. Hop: bookworm → trixie (2026-12-01, done live)
+
+Same shape as §10: live suite (trixie is current stable), same
+`non-free-firmware` components, new kit file
+`files/etc/apt/sources.list.trixie`, board-side `/root/hop5.sh` in the house
+pattern. `sudo screen -dmS hop /root/hop5.sh` — ran clean in **~40 min**:
+697 packages at the end, zero `linux-image-*`/`firmware-*` pulled in,
+`dpkg --audit` clean, kernel-hold trio survived, disk ended at
+**844 M used / 5.8 G free**.
+
+Post-reboot: Debian 13, `4.4.13-ntc-mlc`, holds + `/boot` intact. systemd
+257 taints as expected — `unmerged-bin:cgroupsv1:old-kernel` (its documented
+minimum kernel is 3.15; below the 5.4 *recommended* baseline it just sets a
+taint flag). lightdm + Xorg 21.1 run with the §7b LCD config.
+
+### Trixie regressions on this board (both fixed in the kit)
+
+1. **lightdm hung after "User chip added", X never started.** Root cause:
+   trixie's systemd `71-seat.rules` tags fb devices `master-of-seat` only
+   when `nomodeset` is on the kernel cmdline; the ntc kernel has no DRM, so
+   logind reported `CanGraphical=no` for seat0 and lightdm waited forever
+   for a graphical seat (bookworm's rule was unconditional). Fix: kit file
+   `files/etc/udev/rules.d/71-pocket-fb-seat.rules` re-tags
+   `KERNEL=="fb[0-9]"` unconditionally — `udevadm control --reload-rules &&
+   udevadm trigger --subsystem-match=graphics`, restart logind + lightdm.
+   (Now also shipped by `install-files.sh`.)
+2. **ntpsec crashes** ~60 s after start: `fetch_timestamp: strange control
+   message 0x23` → exit 2 on the 4.4 kernel. Fix: switched to
+   `systemd-timesyncd` (Debian's default; not installed by the hop):
+   `apt install systemd-timesyncd && systemctl disable --now ntpsec &&
+   systemctl enable --now systemd-timesyncd`.
+
+Benign noise to expect in the journal: `proc: unrecognized mount option
+"hidepid=invisible"` (trixie's systemd unit hardening — hostnamed, logind,
+exim4 use `ProtectProc`-style options the 4.4 kernel rejects; units still
+work), deprecated sshd options from our kept sshd_config, bluetoothd
+Adv-Monitor and wpa_supplicant bgscan warnings on the old driver.
+
+LightDM note: trixie autoremoved `accountsservice` during the hop —
+reinstalled it (`apt install accountsservice`), harmless either way.
+
 ## Appendix A — what each config is for
 
 * `xorg.conf` (fbdev): the 4.4.13-ntc kernel has no DRM/KMS for the LCD, so X drives the
