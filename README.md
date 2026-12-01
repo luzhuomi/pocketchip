@@ -127,9 +127,8 @@ SPL/u-boot artifacts, checksum-verified — ready for:
 sudo bash host-flash-image.sh ~/chip-flash/flash-dir
 ```
 
-The fetcher downloads only the flashable set (the `rootfs.tar.gz` /
-`rootfs.ubifs` build intermediates are optional, for inspecting or re-deriving
-the image). Re-running the script resumes interrupted downloads.
+The fetcher downloads only the flashable set (`rootfs.ubifs`, the other build
+intermediate, is optional — for inspecting or re-deriving the image). Re-running the script resumes interrupted downloads.
 
 ## Status of this kit
 
