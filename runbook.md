@@ -584,6 +584,30 @@ Adv-Monitor and wpa_supplicant bgscan warnings on the old driver.
 LightDM note: trixie autoremoved `accountsservice` during the hop —
 reinstalled it (`apt install accountsservice`), harmless either way.
 
+### Trixie snapshot (2026-12-01, flash-validated)
+
+Captured to `~/chip-image-capture/` per the standard pipeline: 483 M tar
+(scrubbed tree), 669 M UBIFS (340 LEBs), sparse = **178 chip-EBs**, walk
+clean. Flashed to the test chip the same day: boots straight to the desktop,
+LCD/wifi/timesync fine — the shipped image contains the two §11 fixes, so no
+manual post-flash steps beyond wifi setup.
+
+Pipeline note (from this capture): the shipped `rootfs.tar.gz` is now the
+**scrubbed** tree, not the raw board capture — the raw tar carries the wifi
+PSK, authorized_keys and machine-id, which must never be published. (The
+bookworm release initially shipped the raw tar; it was removed and replaced
+with a re-scrubbed one on 2026-12-01. If you published/downloaded a snapshot
+before that date, rotate any wifi password it carried.)
+
+Known hardware issue on the test chip (unrelated to the image): the
+resistive touch reports unstable positions (jitter up to ~200 px during a
+held press, taps land 1–2 cm right of target — raw-X biased low at
+make/break, which maps right after the §7b axis flip). Header reseating
+didn't cure it; the dev board on identical software doesn't exhibit it. If
+it ever needs a definitive attribution, swap the dev board into the case
+(A/B). Possible future cure: the mainline `sun4i-ts` touch driver in the
+planned 7.4 kernel (§12) samples differently than the NTC RTP driver.
+
 ## Appendix A — what each config is for
 
 * `xorg.conf` (fbdev): the 4.4.13-ntc kernel has no DRM/KMS for the LCD, so X drives the

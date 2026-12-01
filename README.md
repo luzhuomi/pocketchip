@@ -148,6 +148,11 @@ intermediate, is optional — for inspecting or re-deriving the image). Re-runni
   - bookworm: the bullseye→bookworm hop ran live on the dev board
     (2026-11-30, runbook §10), and the captured bookworm snapshot was
     flashed and booted on the test chip (2026-12-01).
+  - trixie: the bookworm→trixie hop ran live on the dev board (2026-12-01,
+    runbook §11), and the captured trixie snapshot was flashed and booted on
+    the test chip (same day) — desktop, LCD and wifi fine; a touch-digitizer
+    drift on that unit turned out to be per-unit hardware, unrelated to the
+    image.
   - what still can only be validated on the device is runbook §8, the
     on-device checklist.
 
@@ -157,7 +162,11 @@ intermediate, is optional — for inspecting or re-deriving the image). Re-runni
 Debian 12 on the pinned `4.4.13-ntc-mlc` kernel, i3 + xterm on the §7b LCD
 config, `pocket-status` bar (net / battery / clock) at the bottom.*
 
-* **Prebuilt image**: a bookworm snapshot (captured + flash-validated
-  2026-11-30/12-01) is attached to the
-  [`bookworm-20261130` GitHub release](https://github.com/luzhuomi/pocketchip/releases/tag/bookworm-20261130)
-  for direct download — see the release notes for the flash layout.
+* **Prebuilt images** (flash-validated snapshots on GitHub Releases):
+  - [`trixie-20261201`](https://github.com/luzhuomi/pocketchip/releases/tag/trixie-20261201)
+    — Debian 13 snapshot; boots with the desktop working out of the box
+    (ships the §11 fbdev-seat rule + timesyncd).
+  - [`bookworm-20261130`](https://github.com/luzhuomi/pocketchip/releases/tag/bookworm-20261130)
+    — Debian 12 snapshot.
+  See *Downloading a released snapshot* above; the shipped `rootfs.tar.gz`
+  is always the scrubbed tree.
