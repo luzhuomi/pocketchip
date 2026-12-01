@@ -30,9 +30,9 @@ This is the continuation of
 | `files/home/chip/.config/i3/config` | i3 tuned for 480x272, `$mod` = Alt; bar via `pocket-status` (battery via `pocket-battery`) |
 | `files/home/chip/.Xresources`, `.xsessionrc` | xterm font sizing |
 
-## Host requirements (the laptop driving capture/flashing)
+## Host requirements (the host machine driving capture/flashing)
 
-Any Ubuntu/Debian-based laptop; this is the exact set the kit was validated
+Any Ubuntu/Debian-based host machine; this is the exact set the kit was validated
 with:
 
 ```sh
@@ -56,7 +56,7 @@ Notes:
   desktop install;
 * board-side, the detached-hop pattern uses `screen` (install once on the
   CHIP: `sudo apt install screen`);
-* the board only accepts the kit's ed25519 key — add to the laptop's
+* the board only accepts the kit's ed25519 key — add to the host machine's
   `~/.ssh/config`:
   `Host <board-ip>` → `User chip` + `IdentityFile ~/.ssh/id_ed25519_chip`.
 
@@ -81,7 +81,7 @@ up **on the board**. Three ways in:
 
 **On a headless CHIP (USB serial console):**
 
-The board exposes `/dev/ttyACM0` (the `0525:a4aa` CDC gadget). From the laptop:
+The board exposes `/dev/ttyACM0` (the `0525:a4aa` CDC gadget). From the host machine:
 
 ```sh
 sudo bash host-fix-modemmanager.sh      # once — stops ModemManager stealing the port
@@ -93,7 +93,7 @@ nmcli c m "<SSID>" connection.autoconnect yes
 **Over the USB gadget (no serial, no wifi):**
 
 The board ships a `usb0_linklocal` NetworkManager profile. Plug the USB cable
-into the laptop, get the board's link-local address (visible on the serial
+into the host machine, get the board's link-local address (visible on the serial
 console, or `ping chip.local`), then `ssh chip@<that-address>` and run the
 `nmcli` steps above.
 
